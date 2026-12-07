@@ -15,3 +15,4 @@ class TicketSerializer(serializers.ModelSerializer):
                     'description':'чувак в тенбе занажто короткий дескріпшн'
                 })
         return attrs
+    

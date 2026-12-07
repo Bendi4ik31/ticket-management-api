@@ -3,6 +3,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from .tasks import notify_ticket_status_change, process_critical_alert
 from rest_framework.permissions import IsAdminUser
+from django.db import transaction
+from .rabbitmq import publish_ticket_created
 
 from .models import Ticket
 from .serializers import TicketSerializer
@@ -19,6 +21,14 @@ class TicketViewSet(viewsets.ModelViewSet):
           ticket = serializer.save(author=self.request.user)
           if ticket.priority == Ticket.Priority.CRITICAL:
                         process_critical_alert.delay(ticket.id)
+          transaction.on_commit(
+          lambda: publish_ticket_created(
+            {
+                "id": ticket.id,
+                "title": ticket.title,
+            }
+        )
+    )
 
     @action(methods=['post'],detail=True,permission_classes=[IsAdminUser])
     def take(self,request,pk=None):

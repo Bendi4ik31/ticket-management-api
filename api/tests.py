@@ -15,8 +15,8 @@ class TicketAPITestCase(APITestCase):
             title='Тестова проблема',
             description='Базовий опис для перевірки екшенів',
             author=self.user,
-            status=Ticket.Status.OPEN
-        )
+                status=Ticket.Status.OPEN
+            )
 
     def test_create_ticket_auto_author(self):
         """1. Автоматичне підставляння автора при створенні тикета"""
